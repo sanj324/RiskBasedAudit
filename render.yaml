@@ -1,0 +1,62 @@
+services:
+  - type: web
+    name: rbi-audit-nexus-pro-api
+    runtime: node
+    plan: starter
+    region: singapore
+    rootDir: backend
+    buildCommand: npm install && npm run prisma:generate
+    preDeployCommand: npx prisma db push
+    startCommand: npx tsx src/server.ts
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: commit
+    disk:
+      name: evidence-storage
+      mountPath: /opt/render/project/src/storage
+      sizeGB: 10
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_PREFIX
+        value: /api/v1
+      - key: APP_NAME
+        value: RBI Audit Nexus Pro Backend
+      - key: APP_VERSION
+        value: 1.0.0
+      - key: WEB_ORIGIN
+        sync: false
+      - key: WEB_ORIGIN_REGEX
+        value: ^https://.*\\.vercel\\.app$
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rbi-audit-nexus-pro-db
+          property: connectionString
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_EXPIRES_IN
+        value: 15m
+      - key: JWT_REFRESH_EXPIRES_IN
+        value: 7d
+      - key: FILE_STORAGE_DRIVER
+        value: local
+      - key: FILE_STORAGE_LOCAL_ROOT
+        value: ./storage/evidence
+      - key: FILE_MAX_SIZE_MB
+        value: "10"
+      - key: FILE_ACCEPTED_MIME_TYPES
+        value: application/pdf,image/png,image/jpeg,image/jpg,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.wordprocessingml.document
+      - key: FILE_RETENTION_DAYS_DEFAULT
+        value: "2555"
+      - key: SWAGGER_ENABLED
+        value: "false"
+      - key: LOG_LEVEL
+        value: info
+
+databases:
+  - name: rbi-audit-nexus-pro-db
+    plan: basic-256mb
+    databaseName: rbi_audit_nexus_pro
+    user: rbi_audit_nexus_pro
+    region: singapore

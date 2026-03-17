@@ -1,0 +1,1559 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RecordStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum BranchType {
+  HEAD_OFFICE
+  REGIONAL_OFFICE
+  ZONAL_OFFICE
+  METRO
+  URBAN
+  SEMI_URBAN
+  RURAL
+  SME
+}
+
+enum BranchRiskCategory {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum BranchApprovalAction {
+  CREATE
+  UPDATE
+  ACTIVATE
+  DEACTIVATE
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum UniverseClassification {
+  BRANCH
+  PROCESS
+  PRODUCT
+  TECHNOLOGY
+  THEMATIC
+}
+
+enum FrequencyModel {
+  MONTHLY
+  QUARTERLY
+  HALF_YEARLY
+  ANNUAL
+  BIENNIAL
+  EVENT_DRIVEN
+}
+
+enum AuditNature {
+  REGULAR
+  THEMATIC
+  SURPRISE
+}
+
+enum AnnualPlanStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+}
+
+enum AnnualPlanItemStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  OVERDUE
+  DEFERRED
+}
+
+enum ChecklistType {
+  INTERNAL_AUDIT
+  CONCURRENT_AUDIT
+  EDP_AUDIT
+  IS_AUDIT
+  CYBER_AUDIT
+  COMPLIANCE_AUDIT
+  KYC_AML_AUDIT
+  BRANCH_OPERATIONS_AUDIT
+}
+
+enum ChecklistStatus {
+  DRAFT
+  PENDING_PUBLISH
+  PUBLISHED
+  SUPERSEDED
+  ARCHIVED
+}
+
+enum ChecklistResponseType {
+  YES_NO
+  YES_NO_NA
+  TEXT
+  NUMBER
+  DATE
+  SINGLE_SELECT
+  MULTI_SELECT
+  FILE_UPLOAD
+}
+
+enum ChecklistApprovalAction {
+  CREATE
+  UPDATE
+  PUBLISH
+}
+
+enum InternalAuditStatus {
+  DRAFT
+  ASSIGNED
+  IN_PROGRESS
+  UNDER_REVIEW
+  CLARIFICATION_REQUIRED
+  FINALIZED
+  ISSUED
+  MANAGEMENT_RESPONSE_PENDING
+  CAPA_OPEN
+  CLOSED
+  REOPENED
+}
+
+enum InternalAuditAssignmentRole {
+  LEAD_AUDITOR
+  AUDITOR
+  REVIEWER
+}
+
+enum InternalAuditResponseStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+  REVIEWED
+}
+
+enum InternalAuditIssueStatus {
+  DRAFT
+  UNDER_REVIEW
+  CLARIFICATION_REQUIRED
+  FINALIZED
+  ISSUED
+  MANAGEMENT_RESPONSE_PENDING
+  CAPA_OPEN
+  CLOSED
+  REOPENED
+}
+
+enum EDPAuditStatus {
+  DRAFT
+  ASSIGNED
+  IN_PROGRESS
+  UNDER_REVIEW
+  FINALIZED
+  ISSUED
+  CLOSED
+  REOPENED
+}
+
+enum EDPAuditAssignmentRole {
+  LEAD_AUDITOR
+  AUDITOR
+  REVIEWER
+}
+
+enum EDPAuditResponseStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+  REVIEWED
+}
+
+enum EDPAuditFindingSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum EDPAuditFindingStatus {
+  DRAFT
+  OPEN
+  UNDER_REVIEW
+  FINALIZED
+  CLOSED
+  REOPENED
+}
+
+enum CyberAssetCriticality {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum VulnerabilitySeverity {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+  INFORMATIONAL
+}
+
+enum VulnerabilityStatus {
+  OPEN
+  REMEDIATION_IN_PROGRESS
+  PENDING_RETEST
+  VERIFIED
+  CLOSED
+  REOPENED
+}
+
+enum RetestResult {
+  PASS
+  FAIL
+  PARTIAL
+}
+
+enum ObservationSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ObservationResidualRisk {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ObservationStatus {
+  DRAFT
+  REVIEWED
+  APPROVED
+  ISSUED
+  RESPONSE_RECEIVED
+  ACCEPTED
+  CAPA_IN_PROGRESS
+  CLOSURE_SUBMITTED
+  VERIFIED
+  CLOSED
+  REOPENED
+}
+
+enum CapaStatus {
+  OPEN
+  IN_PROGRESS
+  EXTENSION_REQUESTED
+  EXTENSION_APPROVED
+  CLOSURE_SUBMITTED
+  VALIDATED
+  CLOSED
+  REOPENED
+}
+
+enum CapaExtensionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum EvidenceDocumentType {
+  WORKING_PAPER
+  OBSERVATION_EVIDENCE
+  CAPA_EVIDENCE
+  AUDIT_SUPPORT
+  REGULATORY_REFERENCE
+  POLICY_REFERENCE
+  GENERAL
+}
+
+enum MalwareScanStatus {
+  PENDING
+  CLEAN
+  INFECTED
+  SKIPPED
+}
+
+enum RepositoryDocumentCategory {
+  RBI_CIRCULAR
+  NABARD_CIRCULAR
+  INTERNAL_POLICY
+  SOP_DOCUMENT
+}
+
+enum RepositoryDocumentStatus {
+  DRAFT
+  PENDING_PUBLISH
+  PUBLISHED
+  SUPERSEDED
+  ARCHIVED
+}
+
+enum RepositoryApprovalAction {
+  CREATE
+  UPDATE
+  PUBLISH
+}
+
+enum WorkflowApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  ESCALATED
+  CANCELLED
+}
+
+enum WorkflowDecisionType {
+  SUBMITTED
+  APPROVED
+  REJECTED
+  ESCALATED
+  CANCELLED
+}
+
+model Organization {
+  id                      String   @id @default(cuid())
+  code                    String   @unique
+  name                    String
+  legalName               String?
+  regulatorCode           String?
+  country                 String
+  baseCurrency            String
+  financialYearStartMonth Int
+  status                  RecordStatus @default(ACTIVE)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  regions  Region[]
+  branches Branch[]
+  auditableUnits AuditableUnit[]
+}
+
+model Region {
+  id                String   @id @default(cuid())
+  organizationId    String
+  regionCode        String   @unique
+  regionName        String
+  regionHeadUserId  String?
+  stateFocus        String?
+  status            RecordStatus @default(ACTIVE)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branches      Branch[]
+}
+
+model Branch {
+  id                   String   @id @default(cuid())
+  organizationId       String
+  regionId             String?
+  branchCode           String   @unique
+  branchName           String
+  branchType           BranchType
+  branchStatus         RecordStatus @default(ACTIVE)
+  riskCategory         BranchRiskCategory
+  zoneName             String?
+  branchCategory       String?
+  businessSegment      String?
+  networkType          String?
+  regionName           String?
+  state                String?
+  city                 String?
+  address              String?
+  pinCode              String?
+  contactEmail         String?
+  contactPhone         String?
+  openedOn             DateTime?
+  businessHours        String?
+  isActive             Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  region               Region?      @relation(fields: [regionId], references: [id], onDelete: SetNull)
+  branchAccesses       UserBranchAccess[]
+  changeRequests       BranchChangeRequest[]
+  auditableUnits       AuditableUnit[]
+  riskAssessments      BranchRiskAssessment[]
+  annualPlanItems      AnnualAuditPlanItem[]
+  internalAudits       InternalAuditExecution[]
+  edpAudits            EDPAuditExecution[]
+  cyberAssets          CyberAsset[]
+  vulnerabilities      CyberVulnerability[]
+  observations         Observation[]
+  capas                Capa[]
+  evidenceDocuments    EvidenceDocument[]
+}
+
+model Permission {
+  id            String   @id @default(cuid())
+  module        String
+  resource      String
+  action        String
+  permissionKey String   @unique
+  description   String?
+  createdAt     DateTime @default(now())
+
+  rolePermissions RolePermission[]
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  description String?
+  isSystem    Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  rolePermissions RolePermission[]
+  userRoles       UserRole[]
+}
+
+model User {
+  id                String   @id @default(cuid())
+  employeeCode      String?  @unique
+  username          String   @unique
+  fullName          String
+  email             String   @unique
+  mobile            String?
+  passwordHash      String
+  status            RecordStatus @default(ACTIVE)
+  isActive          Boolean  @default(true)
+  passwordChangedAt DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  userRoles         UserRole[]
+  branchAccesses    UserBranchAccess[]
+  makerRequests     BranchChangeRequest[] @relation("BranchChangeRequestMaker")
+  checkerRequests   BranchChangeRequest[] @relation("BranchChangeRequestChecker")
+  plannedAnnualAudits AnnualAuditPlan[]   @relation("AnnualPlanPreparedBy")
+  reviewedAnnualAudits AnnualAuditPlan[]  @relation("AnnualPlanReviewedBy")
+  approvedAnnualAudits AnnualAuditPlan[]  @relation("AnnualPlanApprovedBy")
+  reviewerAssignments AnnualAuditPlanItem[] @relation("AnnualPlanItemReviewer")
+  scoredRiskAssessments BranchRiskAssessment[] @relation("RiskAssessmentScoredBy")
+  auditableUnitsForReview AuditableUnit[] @relation("AuditableUnitReviewer")
+  checklistDrafts ChecklistMaster[] @relation("ChecklistPreparedBy")
+  checklistApprovals ChecklistPublicationRequest[] @relation("ChecklistPublicationChecker")
+  checklistRequests ChecklistPublicationRequest[] @relation("ChecklistPublicationMaker")
+  createdInternalAudits InternalAuditExecution[] @relation("InternalAuditCreatedBy")
+  internalAuditAssignments InternalAuditAssignment[]
+  internalAuditWorkingPapers InternalAuditWorkingPaper[] @relation("InternalAuditWorkingPaperAuthor")
+  internalAuditSampleTests InternalAuditSampleTest[] @relation("InternalAuditSampleTester")
+  internalAuditResponses InternalAuditChecklistResponse[] @relation("InternalAuditChecklistResponder")
+  internalAuditIssuesRaised InternalAuditIssue[] @relation("InternalAuditIssueRaisedBy")
+  internalAuditIssuesResponded InternalAuditIssue[] @relation("InternalAuditIssueResponseBy")
+  internalAuditReviewerNotes InternalAuditReviewerNote[] @relation("InternalAuditReviewerNoteAuthor")
+  createdEdpAudits EDPAuditExecution[] @relation("EDPAuditCreatedBy")
+  edpAuditAssignments EDPAuditAssignment[]
+  edpAuditResponses EDPAuditChecklistResponse[] @relation("EDPAuditChecklistResponder")
+  edpAuditEvidence EDPAuditEvidence[] @relation("EDPAuditEvidenceUploader")
+  edpAuditFindingsRaised EDPAuditFinding[] @relation("EDPAuditFindingRaisedBy")
+  ownedVulnerabilities CyberVulnerability[] @relation("CyberVulnerabilityOwner")
+  reportedVulnerabilities CyberVulnerability[] @relation("CyberVulnerabilityReportedBy")
+  verifiedVulnerabilities CyberVulnerability[] @relation("CyberVulnerabilityVerifiedBy")
+  cyberRetests CyberVulnerabilityRetest[] @relation("CyberVulnerabilityRetestedBy")
+  ownedObservations Observation[] @relation("ObservationOwner")
+  createdObservations Observation[] @relation("ObservationCreatedBy")
+  reviewedObservations Observation[] @relation("ObservationReviewedBy")
+  approvedObservations Observation[] @relation("ObservationApprovedBy")
+  issuedObservations Observation[] @relation("ObservationIssuedBy")
+  respondedObservations Observation[] @relation("ObservationResponseBy")
+  verifiedObservations Observation[] @relation("ObservationVerifiedBy")
+  observationLifecycleEvents ObservationLifecycleEvent[] @relation("ObservationLifecycleActor")
+  ownedCapas          Capa[] @relation("CapaOwner")
+  createdCapas        Capa[] @relation("CapaCreatedBy")
+  capaProgressUpdates CapaProgressUpdate[] @relation("CapaProgressUpdatedBy")
+  capaExtensionRequests CapaExtensionRequest[] @relation("CapaExtensionRequestedBy")
+  capaExtensionApprovals CapaExtensionRequest[] @relation("CapaExtensionApprovedBy")
+  capaValidated       Capa[] @relation("CapaValidatedBy")
+  capaLifecycleEvents CapaLifecycleEvent[] @relation("CapaLifecycleActor")
+  uploadedEvidenceDocuments EvidenceDocument[] @relation("EvidenceUploadedBy")
+  repositoryDocumentsPrepared RegulatoryDocument[] @relation("RepositoryPreparedBy")
+  repositoryDocumentsApproved RegulatoryDocument[] @relation("RepositoryApprovedBy")
+  repositoryPublicationRequestsMade RegulatoryDocumentPublicationRequest[] @relation("RepositoryPublicationMaker")
+  repositoryPublicationRequestsReviewed RegulatoryDocumentPublicationRequest[] @relation("RepositoryPublicationChecker")
+  workflowRequestsMade WorkflowApprovalRequest[] @relation("WorkflowRequestMaker")
+  workflowRequestsAssigned WorkflowApprovalRequest[] @relation("WorkflowRequestCurrentApprover")
+  workflowDecisionHistory WorkflowApprovalHistory[] @relation("WorkflowHistoryActor")
+  reportRunsRequested ReportRunLog[] @relation("ReportRunRequestedBy")
+  reportRunsSigned    ReportRunLog[] @relation("ReportRunSignedBy")
+  auditLogs          AuditLog[] @relation("AuditLogActor")
+  systemLogs         SystemLogEntry[] @relation("SystemLogActor")
+}
+
+model RolePermission {
+  id         String   @id @default(cuid())
+  roleId     String
+  permissionId String
+  grantedAt  DateTime @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+}
+
+model UserRole {
+  id         String   @id @default(cuid())
+  userId     String
+  roleId     String
+  assignedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+}
+
+model UserBranchAccess {
+  id            String   @id @default(cuid())
+  userId        String
+  branchId      String
+  accessType    String
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([userId, branchId])
+}
+
+model BranchChangeRequest {
+  id               String   @id @default(cuid())
+  branchId         String?
+  action           BranchApprovalAction
+  status           ApprovalStatus @default(PENDING)
+  makerUserId      String
+  checkerUserId    String?
+  requestPayload   Json
+  reason           String?
+  submittedAt      DateTime @default(now())
+  reviewedAt       DateTime?
+  reviewRemarks    String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  branch    Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  maker     User    @relation("BranchChangeRequestMaker", fields: [makerUserId], references: [id], onDelete: Restrict)
+  checker   User?   @relation("BranchChangeRequestChecker", fields: [checkerUserId], references: [id], onDelete: SetNull)
+
+  @@index([status, action])
+  @@index([branchId, status])
+}
+
+model AuditableUnit {
+  id                     String   @id @default(cuid())
+  organizationId         String
+  branchId               String?
+  code                   String   @unique
+  name                   String
+  classification         UniverseClassification
+  auditableEntityType    String
+  productLine            String?
+  processArea            String?
+  thematicArea           String?
+  frequencyModel         FrequencyModel
+  reviewerUserId         String?
+  manpowerDays           Int
+  isThematicEligible     Boolean @default(false)
+  isSurpriseEligible     Boolean @default(false)
+  concurrentIrregularityScore Int @default(0)
+  cyberExposureScore     Int @default(0)
+  status                 RecordStatus @default(ACTIVE)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  reviewer     User?        @relation("AuditableUnitReviewer", fields: [reviewerUserId], references: [id], onDelete: SetNull)
+  riskAssessments BranchRiskAssessment[]
+  annualPlanItems AnnualAuditPlanItem[]
+  internalAudits  InternalAuditExecution[]
+  edpAudits       EDPAuditExecution[]
+
+  @@index([organizationId, classification, status])
+  @@index([branchId, status])
+}
+
+model BranchRiskAssessment {
+  id                         String   @id @default(cuid())
+  branchId                   String
+  auditableUnitId            String?
+  assessmentYear             Int
+  branchSizeScore            Int
+  businessVolumeScore        Int
+  fraudHistoryScore          Int
+  npaTrendScore              Int
+  previousAuditSeverityScore Int
+  cyberIncidentScore         Int
+  concurrentIrregularityScore Int
+  staffShortageScore         Int
+  cashOperationRiskScore     Int
+  weightedRiskScore          Float
+  recommendedFrequency       FrequencyModel
+  assessedByUserId           String
+  assessmentDate             DateTime
+  remarks                    String?
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+
+  branch         Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  auditableUnit  AuditableUnit? @relation(fields: [auditableUnitId], references: [id], onDelete: SetNull)
+  assessedBy     User           @relation("RiskAssessmentScoredBy", fields: [assessedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([branchId, assessmentYear])
+  @@index([auditableUnitId, assessmentYear])
+}
+
+model AnnualAuditPlan {
+  id                String   @id @default(cuid())
+  code              String   @unique
+  planYear          Int
+  title             String
+  status            AnnualPlanStatus @default(DRAFT)
+  preparedByUserId  String
+  reviewedByUserId  String?
+  approvedByUserId  String?
+  submittedAt       DateTime?
+  approvedAt        DateTime?
+  rejectionRemarks  String?
+  totalUnits        Int      @default(0)
+  totalManpowerDays Int      @default(0)
+  scheduleStartDate DateTime?
+  scheduleEndDate   DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  preparedBy User @relation("AnnualPlanPreparedBy", fields: [preparedByUserId], references: [id], onDelete: Restrict)
+  reviewedBy User? @relation("AnnualPlanReviewedBy", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  approvedBy User? @relation("AnnualPlanApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  items      AnnualAuditPlanItem[]
+
+  @@index([planYear, status])
+}
+
+model AnnualAuditPlanItem {
+  id                  String   @id @default(cuid())
+  annualAuditPlanId   String
+  auditableUnitId     String
+  branchId            String?
+  reviewerUserId      String?
+  auditNature         AuditNature
+  frequencyModel      FrequencyModel
+  calculatedRiskScore Float
+  manpowerDays        Int
+  scheduledMonth      Int?
+  scheduledQuarter    String?
+  plannedStartDate    DateTime?
+  plannedEndDate      DateTime?
+  status              AnnualPlanItemStatus @default(PLANNED)
+  rationale           String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  annualAuditPlan AnnualAuditPlan @relation(fields: [annualAuditPlanId], references: [id], onDelete: Cascade)
+  auditableUnit   AuditableUnit    @relation(fields: [auditableUnitId], references: [id], onDelete: Restrict)
+  branch          Branch?          @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  reviewer        User?            @relation("AnnualPlanItemReviewer", fields: [reviewerUserId], references: [id], onDelete: SetNull)
+  internalAuditExecution InternalAuditExecution?
+  edpAuditExecution EDPAuditExecution?
+
+  @@index([annualAuditPlanId, status])
+  @@index([branchId, status])
+}
+
+model ChecklistMaster {
+  id                    String   @id @default(cuid())
+  checklistCode         String
+  title                 String
+  checklistType         ChecklistType
+  version               Int
+  status                ChecklistStatus @default(DRAFT)
+  effectiveFrom         DateTime?
+  effectiveTo           DateTime?
+  supersededById        String?
+  preparedByUserId      String
+  publishApprovedById   String?
+  publishedAt           DateTime?
+  description           String?
+  totalWeight           Float    @default(0)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  preparedBy            User     @relation("ChecklistPreparedBy", fields: [preparedByUserId], references: [id], onDelete: Restrict)
+  supersededBy          ChecklistMaster? @relation("ChecklistSupersededBy", fields: [supersededById], references: [id], onDelete: SetNull)
+  previousVersions      ChecklistMaster[] @relation("ChecklistSupersededBy")
+  items                 ChecklistItem[]
+  publicationRequests   ChecklistPublicationRequest[]
+  internalAudits        InternalAuditExecution[]
+  edpAudits             EDPAuditExecution[]
+
+  @@unique([checklistCode, version])
+  @@index([checklistCode, checklistType, status])
+}
+
+model ChecklistItem {
+  id                  String   @id @default(cuid())
+  checklistMasterId   String
+  itemCode            String
+  sectionName         String?
+  itemText            String
+  guidanceText        String?
+  mandatoryFlag       Boolean  @default(true)
+  responseType        ChecklistResponseType
+  weight              Float    @default(0)
+  evidenceRequired    Boolean  @default(false)
+  regulatoryReference String?
+  policyReference     String?
+  displayOrder        Int
+  activeFlag          Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  checklistMaster ChecklistMaster @relation(fields: [checklistMasterId], references: [id], onDelete: Cascade)
+  responses       InternalAuditChecklistResponse[]
+  edpResponses    EDPAuditChecklistResponse[]
+  observations    Observation[]
+  repositoryClauseMappings ChecklistClauseMapping[]
+
+  @@unique([checklistMasterId, itemCode])
+  @@index([checklistMasterId, displayOrder])
+}
+
+model ChecklistPublicationRequest {
+  id                 String   @id @default(cuid())
+  checklistMasterId  String
+  action             ChecklistApprovalAction
+  status             ApprovalStatus @default(PENDING)
+  makerUserId        String
+  checkerUserId      String?
+  requestPayload     Json
+  submittedAt        DateTime @default(now())
+  reviewedAt         DateTime?
+  reviewRemarks      String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  checklistMaster ChecklistMaster @relation(fields: [checklistMasterId], references: [id], onDelete: Cascade)
+  maker           User            @relation("ChecklistPublicationMaker", fields: [makerUserId], references: [id], onDelete: Restrict)
+  checker         User?           @relation("ChecklistPublicationChecker", fields: [checkerUserId], references: [id], onDelete: SetNull)
+
+  @@index([checklistMasterId, status])
+  @@index([status, action])
+}
+
+model InternalAuditExecution {
+  id                String   @id @default(cuid())
+  auditNo           String   @unique
+  annualPlanItemId  String   @unique
+  branchId          String
+  auditableUnitId   String
+  checklistMasterId String?
+  title             String
+  objective         String
+  scopeSummary      String
+  status            InternalAuditStatus @default(DRAFT)
+  paraNumberCounter Int      @default(0)
+  createdByUserId   String
+  assignedAt        DateTime?
+  startedAt         DateTime?
+  reviewSubmittedAt DateTime?
+  finalizedAt       DateTime?
+  issuedAt          DateTime?
+  closedAt          DateTime?
+  reopenedAt        DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  annualPlanItem    AnnualAuditPlanItem       @relation(fields: [annualPlanItemId], references: [id], onDelete: Restrict)
+  branch            Branch                    @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  auditableUnit     AuditableUnit             @relation(fields: [auditableUnitId], references: [id], onDelete: Restrict)
+  checklistMaster   ChecklistMaster?          @relation(fields: [checklistMasterId], references: [id], onDelete: SetNull)
+  createdBy         User                      @relation("InternalAuditCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  assignments       InternalAuditAssignment[]
+  workingPapers     InternalAuditWorkingPaper[]
+  sampleTests       InternalAuditSampleTest[]
+  checklistResponses InternalAuditChecklistResponse[]
+  issues            InternalAuditIssue[]
+  reviewerNotes     InternalAuditReviewerNote[]
+  observations      Observation[]
+  evidenceDocuments EvidenceDocument[]
+
+  @@index([branchId, status])
+  @@index([auditableUnitId, status])
+}
+
+model InternalAuditAssignment {
+  id                    String   @id @default(cuid())
+  internalAuditExecutionId String
+  userId                String
+  assignmentRole        InternalAuditAssignmentRole
+  assignedAt            DateTime @default(now())
+
+  internalAuditExecution InternalAuditExecution @relation(fields: [internalAuditExecutionId], references: [id], onDelete: Cascade)
+  user                  User                   @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([internalAuditExecutionId, userId, assignmentRole])
+  @@index([userId, assignmentRole])
+}
+
+model InternalAuditWorkingPaper {
+  id                    String   @id @default(cuid())
+  internalAuditExecutionId String
+  noteTitle             String
+  noteText              String
+  classification        String?
+  authoredByUserId      String
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  internalAuditExecution InternalAuditExecution @relation(fields: [internalAuditExecutionId], references: [id], onDelete: Cascade)
+  authoredBy            User                   @relation("InternalAuditWorkingPaperAuthor", fields: [authoredByUserId], references: [id], onDelete: Restrict)
+
+  @@index([internalAuditExecutionId, createdAt])
+}
+
+model InternalAuditSampleTest {
+  id                    String   @id @default(cuid())
+  internalAuditExecutionId String
+  sampleReference       String
+  testArea              String
+  testProcedure         String
+  sampleSize            Int
+  exceptionsNoted       String?
+  resultSummary         String
+  testedByUserId        String
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  internalAuditExecution InternalAuditExecution @relation(fields: [internalAuditExecutionId], references: [id], onDelete: Cascade)
+  testedBy              User                   @relation("InternalAuditSampleTester", fields: [testedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([internalAuditExecutionId, createdAt])
+}
+
+model InternalAuditChecklistResponse {
+  id                    String   @id @default(cuid())
+  internalAuditExecutionId String
+  checklistItemId       String
+  responseValue         String?
+  complianceNarrative   String?
+  scoreAwarded          Float?
+  status                InternalAuditResponseStatus @default(NOT_STARTED)
+  respondedByUserId     String
+  reviewerRemarks       String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  internalAuditExecution InternalAuditExecution @relation(fields: [internalAuditExecutionId], references: [id], onDelete: Cascade)
+  checklistItem         ChecklistItem          @relation(fields: [checklistItemId], references: [id], onDelete: Cascade)
+  respondedBy           User                   @relation("InternalAuditChecklistResponder", fields: [respondedByUserId], references: [id], onDelete: Restrict)
+
+  @@unique([internalAuditExecutionId, checklistItemId])
+  @@index([internalAuditExecutionId, status])
+}
+
+model InternalAuditIssue {
+  id                    String   @id @default(cuid())
+  internalAuditExecutionId String
+  paraNumber            Int
+  title                 String
+  issueText             String
+  riskRating            String
+  rootCause             String?
+  recommendation        String?
+  status                InternalAuditIssueStatus @default(DRAFT)
+  managementResponse    String?
+  managementResponseAt  DateTime?
+  respondedByUserId     String?
+  closureRemarks        String?
+  closedAt              DateTime?
+  reopenedAt            DateTime?
+  raisedByUserId        String
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  internalAuditExecution InternalAuditExecution @relation(fields: [internalAuditExecutionId], references: [id], onDelete: Cascade)
+  raisedBy              User                   @relation("InternalAuditIssueRaisedBy", fields: [raisedByUserId], references: [id], onDelete: Restrict)
+  respondedBy           User?                  @relation("InternalAuditIssueResponseBy", fields: [respondedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([internalAuditExecutionId, paraNumber])
+  @@index([internalAuditExecutionId, status])
+}
+
+model InternalAuditReviewerNote {
+  id                    String   @id @default(cuid())
+  internalAuditExecutionId String
+  noteText              String
+  linkedIssueId         String?
+  noteCategory          String?
+  createdByUserId       String
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  internalAuditExecution InternalAuditExecution @relation(fields: [internalAuditExecutionId], references: [id], onDelete: Cascade)
+  createdBy             User                   @relation("InternalAuditReviewerNoteAuthor", fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  @@index([internalAuditExecutionId, createdAt])
+}
+
+model EDPAuditExecution {
+  id                String   @id @default(cuid())
+  auditNo           String   @unique
+  annualPlanItemId  String   @unique
+  branchId          String
+  auditableUnitId   String
+  checklistMasterId String?
+  title             String
+  objective         String
+  scopeSummary      String
+  status            EDPAuditStatus @default(DRAFT)
+  scorePercent      Float    @default(0)
+  createdByUserId   String
+  assignedAt        DateTime?
+  startedAt         DateTime?
+  reviewSubmittedAt DateTime?
+  finalizedAt       DateTime?
+  issuedAt          DateTime?
+  closedAt          DateTime?
+  reopenedAt        DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  annualPlanItem    AnnualAuditPlanItem     @relation(fields: [annualPlanItemId], references: [id], onDelete: Restrict)
+  branch            Branch                  @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  auditableUnit     AuditableUnit           @relation(fields: [auditableUnitId], references: [id], onDelete: Restrict)
+  checklistMaster   ChecklistMaster?        @relation(fields: [checklistMasterId], references: [id], onDelete: SetNull)
+  createdBy         User                    @relation("EDPAuditCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  assignments       EDPAuditAssignment[]
+  checklistResponses EDPAuditChecklistResponse[]
+  evidenceItems     EDPAuditEvidence[]
+  findings          EDPAuditFinding[]
+  observations      Observation[]
+  evidenceDocuments EvidenceDocument[]
+
+  @@index([branchId, status])
+  @@index([auditableUnitId, status])
+}
+
+model EDPAuditAssignment {
+  id                 String   @id @default(cuid())
+  edpAuditExecutionId String
+  userId             String
+  assignmentRole     EDPAuditAssignmentRole
+  assignedAt         DateTime @default(now())
+
+  edpAuditExecution  EDPAuditExecution @relation(fields: [edpAuditExecutionId], references: [id], onDelete: Cascade)
+  user               User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([edpAuditExecutionId, userId, assignmentRole])
+}
+
+model EDPAuditChecklistResponse {
+  id                 String   @id @default(cuid())
+  edpAuditExecutionId String
+  checklistItemId    String
+  responseValue      String?
+  complianceNarrative String?
+  scoreAwarded       Float?
+  status             EDPAuditResponseStatus @default(NOT_STARTED)
+  evidenceReference  String?
+  respondedByUserId  String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  edpAuditExecution  EDPAuditExecution @relation(fields: [edpAuditExecutionId], references: [id], onDelete: Cascade)
+  checklistItem      ChecklistItem     @relation(fields: [checklistItemId], references: [id], onDelete: Cascade)
+  respondedBy        User              @relation("EDPAuditChecklistResponder", fields: [respondedByUserId], references: [id], onDelete: Restrict)
+
+  @@unique([edpAuditExecutionId, checklistItemId])
+  @@index([edpAuditExecutionId, status])
+}
+
+model EDPAuditEvidence {
+  id                 String   @id @default(cuid())
+  edpAuditExecutionId String
+  title              String
+  evidenceType       String
+  fileReference      String
+  linkedChecklistItemId String?
+  linkedFindingId    String?
+  uploadedByUserId   String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  edpAuditExecution  EDPAuditExecution @relation(fields: [edpAuditExecutionId], references: [id], onDelete: Cascade)
+  uploadedBy         User              @relation("EDPAuditEvidenceUploader", fields: [uploadedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([edpAuditExecutionId, createdAt])
+}
+
+model EDPAuditFinding {
+  id                 String   @id @default(cuid())
+  edpAuditExecutionId String
+  title              String
+  domainArea         String
+  observationText    String
+  severity           EDPAuditFindingSeverity
+  recommendation     String
+  status             EDPAuditFindingStatus @default(DRAFT)
+  raisedByUserId     String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  edpAuditExecution  EDPAuditExecution @relation(fields: [edpAuditExecutionId], references: [id], onDelete: Cascade)
+  raisedBy           User              @relation("EDPAuditFindingRaisedBy", fields: [raisedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([edpAuditExecutionId, status])
+  @@index([severity, status])
+}
+
+model CyberAsset {
+  id                 String   @id @default(cuid())
+  branchId           String
+  assetCode          String   @unique
+  assetName          String
+  assetType          String
+  criticality        CyberAssetCriticality
+  environment        String
+  systemOwnerName    String?
+  applicationName    String?
+  ipAddress          String?
+  hostname           String?
+  internetFacing     Boolean  @default(false)
+  activeFlag         Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  branch             Branch               @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  vulnerabilities    CyberVulnerability[]
+
+  @@index([branchId, criticality])
+  @@index([assetType, activeFlag])
+}
+
+model CyberVulnerability {
+  id                    String   @id @default(cuid())
+  branchId              String
+  cyberAssetId          String
+  vulnerabilityTitle    String
+  cveReference          String?
+  severity              VulnerabilitySeverity
+  exploitability        String
+  impactedSystem        String
+  remediationOwnerUserId String
+  reportedByUserId      String
+  verifiedByUserId      String?
+  description           String
+  recommendation        String
+  targetClosureDate     DateTime
+  verifiedAt            DateTime?
+  closedAt              DateTime?
+  status                VulnerabilityStatus @default(OPEN)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  branch                Branch                  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  cyberAsset            CyberAsset              @relation(fields: [cyberAssetId], references: [id], onDelete: Restrict)
+  remediationOwner      User                    @relation("CyberVulnerabilityOwner", fields: [remediationOwnerUserId], references: [id], onDelete: Restrict)
+  reportedBy            User                    @relation("CyberVulnerabilityReportedBy", fields: [reportedByUserId], references: [id], onDelete: Restrict)
+  verifiedBy            User?                   @relation("CyberVulnerabilityVerifiedBy", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+  retests               CyberVulnerabilityRetest[]
+
+  @@index([branchId, status, severity])
+  @@index([cyberAssetId, status])
+  @@index([targetClosureDate, status])
+}
+
+model CyberVulnerabilityRetest {
+  id                    String   @id @default(cuid())
+  cyberVulnerabilityId  String
+  retestDate            DateTime
+  result                RetestResult
+  patchVerified         Boolean  @default(false)
+  verificationNotes     String?
+  retestedByUserId      String
+  createdAt             DateTime @default(now())
+
+  cyberVulnerability    CyberVulnerability @relation(fields: [cyberVulnerabilityId], references: [id], onDelete: Cascade)
+  retestedBy            User               @relation("CyberVulnerabilityRetestedBy", fields: [retestedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([cyberVulnerabilityId, retestDate])
+}
+
+model Observation {
+  id                          String   @id @default(cuid())
+  observationNo               String   @unique
+  title                       String
+  description                 String
+  observation                 String
+  criteria                    String
+  condition                   String
+  cause                       String?
+  effectRiskImplication       String
+  recommendation              String
+  severity                    ObservationSeverity
+  department                  String
+  ownerUserId                 String?
+  dueDate                     DateTime
+  linkedBranchId              String
+  internalAuditExecutionId    String?
+  edpAuditExecutionId         String?
+  linkedChecklistItemId       String?
+  linkedRegulatoryReferences  String[]
+  linkedPolicyReferences      String[]
+  linkedEvidenceReferences    String[]
+  repeatFindingFlag           Boolean  @default(false)
+  residualRisk                ObservationResidualRisk?
+  managementResponse          String?
+  managementResponseAt        DateTime?
+  managementRespondedByUserId String?
+  reviewerRemarks             String?
+  reviewedByUserId            String?
+  reviewedAt                  DateTime?
+  approvedByUserId            String?
+  approvedAt                  DateTime?
+  issuedByUserId              String?
+  issuedAt                    DateTime?
+  verificationNotes           String?
+  verifiedByUserId            String?
+  verifiedAt                  DateTime?
+  closedAt                    DateTime?
+  reopenedAt                  DateTime?
+  status                      ObservationStatus @default(DRAFT)
+  createdByUserId             String
+  createdAt                   DateTime @default(now())
+  updatedAt                   DateTime @updatedAt
+
+  linkedBranch           Branch                 @relation(fields: [linkedBranchId], references: [id], onDelete: Restrict)
+  owner                  User?                  @relation("ObservationOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  createdBy              User                   @relation("ObservationCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  reviewedBy             User?                  @relation("ObservationReviewedBy", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  approvedBy             User?                  @relation("ObservationApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  issuedBy               User?                  @relation("ObservationIssuedBy", fields: [issuedByUserId], references: [id], onDelete: SetNull)
+  managementRespondedBy  User?                  @relation("ObservationResponseBy", fields: [managementRespondedByUserId], references: [id], onDelete: SetNull)
+  verifiedBy             User?                  @relation("ObservationVerifiedBy", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+  internalAuditExecution InternalAuditExecution? @relation(fields: [internalAuditExecutionId], references: [id], onDelete: SetNull)
+  edpAuditExecution      EDPAuditExecution?      @relation(fields: [edpAuditExecutionId], references: [id], onDelete: SetNull)
+  linkedChecklistItem    ChecklistItem?          @relation(fields: [linkedChecklistItemId], references: [id], onDelete: SetNull)
+  lifecycleEvents        ObservationLifecycleEvent[]
+  capas                  Capa[]
+  evidenceDocuments      EvidenceDocument[]
+  repositoryClauseMappings ObservationClauseMapping[]
+
+  @@index([linkedBranchId, status])
+  @@index([internalAuditExecutionId, status])
+  @@index([edpAuditExecutionId, status])
+  @@index([ownerUserId, status])
+  @@index([dueDate, status])
+}
+
+model ObservationLifecycleEvent {
+  id            String   @id @default(cuid())
+  observationId String
+  fromStatus    ObservationStatus?
+  toStatus      ObservationStatus
+  remarks       String?
+  actorUserId   String
+  createdAt     DateTime @default(now())
+
+  observation Observation @relation(fields: [observationId], references: [id], onDelete: Cascade)
+  actor       User        @relation("ObservationLifecycleActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([observationId, createdAt])
+}
+
+model Capa {
+  id                    String   @id @default(cuid())
+  capaNo                String   @unique
+  observationId         String
+  linkedBranchId        String
+  actionPlan            String
+  actionOwnerUserId     String
+  targetDate            DateTime
+  completionPercent     Float    @default(0)
+  currentProgressNote   String?
+  residualRiskAccepted  Boolean  @default(false)
+  residualRiskRemarks   String?
+  auditValidationRemarks String?
+  auditValidatedByUserId String?
+  auditValidatedAt      DateTime?
+  closureSubmittedAt    DateTime?
+  closedAt              DateTime?
+  reopenedAt            DateTime?
+  status                CapaStatus @default(OPEN)
+  createdByUserId       String
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  observation        Observation            @relation(fields: [observationId], references: [id], onDelete: Cascade)
+  linkedBranch       Branch                 @relation(fields: [linkedBranchId], references: [id], onDelete: Restrict)
+  actionOwner        User                   @relation("CapaOwner", fields: [actionOwnerUserId], references: [id], onDelete: Restrict)
+  createdBy          User                   @relation("CapaCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  auditValidatedBy   User?                  @relation("CapaValidatedBy", fields: [auditValidatedByUserId], references: [id], onDelete: SetNull)
+  progressUpdates    CapaProgressUpdate[]
+  extensionRequests  CapaExtensionRequest[]
+  lifecycleEvents    CapaLifecycleEvent[]
+  evidenceDocuments  EvidenceDocument[]
+
+  @@index([linkedBranchId, status])
+  @@index([actionOwnerUserId, status])
+  @@index([targetDate, status])
+  @@index([observationId, status])
+}
+
+model CapaProgressUpdate {
+  id                 String   @id @default(cuid())
+  capaId             String
+  progressNote       String
+  completionPercent  Float
+  evidenceReferences String[]
+  createdByUserId    String
+  createdAt          DateTime @default(now())
+
+  capa        Capa @relation(fields: [capaId], references: [id], onDelete: Cascade)
+  createdBy   User @relation("CapaProgressUpdatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  @@index([capaId, createdAt])
+}
+
+model CapaExtensionRequest {
+  id                String   @id @default(cuid())
+  capaId            String
+  requestedTargetDate DateTime
+  reason            String
+  status            CapaExtensionStatus @default(PENDING)
+  requestedByUserId String
+  approvedByUserId  String?
+  approvedAt        DateTime?
+  approverRemarks   String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  capa        Capa  @relation(fields: [capaId], references: [id], onDelete: Cascade)
+  requestedBy User  @relation("CapaExtensionRequestedBy", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  approvedBy  User? @relation("CapaExtensionApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([capaId, status])
+}
+
+model CapaLifecycleEvent {
+  id            String   @id @default(cuid())
+  capaId        String
+  fromStatus    CapaStatus?
+  toStatus      CapaStatus
+  remarks       String?
+  actorUserId   String
+  createdAt     DateTime @default(now())
+
+  capa  Capa @relation(fields: [capaId], references: [id], onDelete: Cascade)
+  actor User @relation("CapaLifecycleActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([capaId, createdAt])
+}
+
+model EvidenceDocument {
+  id                      String   @id @default(cuid())
+  documentNo              String   @unique
+  originalFileName        String
+  storedFileName          String
+  fileExtension           String?
+  mimeType                String
+  fileSizeBytes           Int
+  checksumSha256          String
+  storageDriver           String
+  storagePath             String
+  documentType            EvidenceDocumentType
+  tags                    String[]
+  retentionUntil          DateTime?
+  metadataJson            Json?
+  previewSupported        Boolean  @default(false)
+  malwareScanStatus       MalwareScanStatus @default(PENDING)
+  malwareScanReference    String?
+  branchId                String
+  internalAuditExecutionId String?
+  edpAuditExecutionId     String?
+  observationId           String?
+  capaId                  String?
+  uploadedByUserId        String
+  uploadedAt              DateTime @default(now())
+  deletedAt               DateTime?
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  branch                Branch                 @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  internalAuditExecution InternalAuditExecution? @relation(fields: [internalAuditExecutionId], references: [id], onDelete: SetNull)
+  edpAuditExecution      EDPAuditExecution?      @relation(fields: [edpAuditExecutionId], references: [id], onDelete: SetNull)
+  observation            Observation?            @relation(fields: [observationId], references: [id], onDelete: SetNull)
+  capa                   Capa?                   @relation(fields: [capaId], references: [id], onDelete: SetNull)
+  uploadedBy             User                    @relation("EvidenceUploadedBy", fields: [uploadedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([branchId, documentType, uploadedAt])
+  @@index([observationId, uploadedAt])
+  @@index([capaId, uploadedAt])
+  @@index([internalAuditExecutionId, uploadedAt])
+  @@index([edpAuditExecutionId, uploadedAt])
+}
+
+model RegulatoryDocument {
+  id                String   @id @default(cuid())
+  documentCode      String
+  title             String
+  category          RepositoryDocumentCategory
+  version           Int
+  status            RepositoryDocumentStatus @default(DRAFT)
+  issuingAuthority  String?
+  applicability     String
+  complianceLinkage String?
+  description       String?
+  effectiveFrom     DateTime?
+  supersededAt      DateTime?
+  publishedAt       DateTime?
+  previousVersionId String?
+  preparedByUserId  String
+  approvedByUserId  String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  previousVersion   RegulatoryDocument? @relation("RepositoryVersionLineage", fields: [previousVersionId], references: [id], onDelete: SetNull)
+  nextVersions      RegulatoryDocument[] @relation("RepositoryVersionLineage")
+  preparedBy        User @relation("RepositoryPreparedBy", fields: [preparedByUserId], references: [id], onDelete: Restrict)
+  approvedBy        User? @relation("RepositoryApprovedBy", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  clauses           RegulatoryClause[]
+  publicationRequests RegulatoryDocumentPublicationRequest[]
+
+  @@unique([documentCode, version])
+  @@index([documentCode, category, status])
+}
+
+model RegulatoryClause {
+  id                   String   @id @default(cuid())
+  regulatoryDocumentId String
+  clauseNo             String
+  clauseTitle          String?
+  clauseText           String
+  applicability        String?
+  complianceLinkage    String?
+  displayOrder         Int
+  activeFlag           Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  regulatoryDocument   RegulatoryDocument @relation(fields: [regulatoryDocumentId], references: [id], onDelete: Cascade)
+  checklistMappings    ChecklistClauseMapping[]
+  observationMappings  ObservationClauseMapping[]
+
+  @@unique([regulatoryDocumentId, clauseNo])
+  @@index([regulatoryDocumentId, displayOrder])
+}
+
+model RegulatoryDocumentPublicationRequest {
+  id                  String   @id @default(cuid())
+  regulatoryDocumentId String
+  action              RepositoryApprovalAction
+  status              ApprovalStatus @default(PENDING)
+  makerUserId         String
+  checkerUserId       String?
+  requestPayload      Json
+  submittedAt         DateTime @default(now())
+  reviewedAt          DateTime?
+  reviewRemarks       String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  regulatoryDocument  RegulatoryDocument @relation(fields: [regulatoryDocumentId], references: [id], onDelete: Cascade)
+  maker               User @relation("RepositoryPublicationMaker", fields: [makerUserId], references: [id], onDelete: Restrict)
+  checker             User? @relation("RepositoryPublicationChecker", fields: [checkerUserId], references: [id], onDelete: SetNull)
+
+  @@index([regulatoryDocumentId, status])
+  @@index([status, action])
+}
+
+model ChecklistClauseMapping {
+  id               String   @id @default(cuid())
+  checklistItemId  String
+  regulatoryClauseId String
+  createdAt        DateTime @default(now())
+
+  checklistItem    ChecklistItem    @relation(fields: [checklistItemId], references: [id], onDelete: Cascade)
+  regulatoryClause RegulatoryClause @relation(fields: [regulatoryClauseId], references: [id], onDelete: Cascade)
+
+  @@unique([checklistItemId, regulatoryClauseId])
+  @@index([regulatoryClauseId])
+}
+
+model ObservationClauseMapping {
+  id               String   @id @default(cuid())
+  observationId    String
+  regulatoryClauseId String
+  createdAt        DateTime @default(now())
+
+  observation      Observation      @relation(fields: [observationId], references: [id], onDelete: Cascade)
+  regulatoryClause RegulatoryClause @relation(fields: [regulatoryClauseId], references: [id], onDelete: Cascade)
+
+  @@unique([observationId, regulatoryClauseId])
+  @@index([regulatoryClauseId])
+}
+
+model WorkflowApprovalRequest {
+  id                   String   @id @default(cuid())
+  requestCode          String   @unique
+  module               String
+  requestType          String
+  targetEntityType     String
+  targetEntityId       String?
+  actionLabel          String
+  status               WorkflowApprovalStatus @default(PENDING)
+  makerUserId          String
+  currentApproverUserId String?
+  slaDueAt             DateTime?
+  submittedAt          DateTime @default(now())
+  decidedAt            DateTime?
+  rejectionRemarks     String?
+  escalationLevel      Int      @default(0)
+  lastEscalatedAt      DateTime?
+  beforeSnapshot       Json?
+  afterSnapshot        Json?
+  decisionMetadata     Json?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  maker          User @relation("WorkflowRequestMaker", fields: [makerUserId], references: [id], onDelete: Restrict)
+  currentApprover User? @relation("WorkflowRequestCurrentApprover", fields: [currentApproverUserId], references: [id], onDelete: SetNull)
+  history        WorkflowApprovalHistory[]
+
+  @@index([status, submittedAt])
+  @@index([currentApproverUserId, status])
+  @@index([module, targetEntityType, targetEntityId])
+}
+
+model WorkflowApprovalHistory {
+  id              String   @id @default(cuid())
+  workflowApprovalRequestId String
+  decisionType    WorkflowDecisionType
+  remarks         String?
+  actorUserId     String
+  actedAt         DateTime @default(now())
+
+  workflowApprovalRequest WorkflowApprovalRequest @relation(fields: [workflowApprovalRequestId], references: [id], onDelete: Cascade)
+  actor          User @relation("WorkflowHistoryActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([workflowApprovalRequestId, actedAt])
+}
+
+enum ReportCode {
+  AUDIT_REPORT
+  BRANCH_AUDIT_SUMMARY
+  PENDING_OBSERVATIONS
+  CAPA_AGEING
+  CONCURRENT_IRREGULARITY
+  EDP_CONTROL_GAP
+  CYBER_VULNERABILITY_STATUS
+  COMPLIANCE_EXCEPTION
+  REPEAT_IRREGULARITY
+  BOARD_AUDIT_COMMITTEE_SUMMARY
+  BRANCH_RISK_SCORECARD
+  OVERDUE_RECTIFICATION
+}
+
+enum ReportFileFormat {
+  PDF
+  EXCEL
+}
+
+enum ReportRunStatus {
+  GENERATED
+  FAILED
+}
+
+model ReportRunLog {
+  id               String   @id @default(cuid())
+  reportCode       ReportCode
+  format           ReportFileFormat
+  status           ReportRunStatus @default(GENERATED)
+  requestedByUserId String
+  fileName         String
+  watermarkText    String?
+  isFinal          Boolean  @default(false)
+  signedByUserId   String?
+  signedAt         DateTime?
+  parameterJson    Json
+  rowCount         Int      @default(0)
+  generatedAt      DateTime @default(now())
+  errorMessage     String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  requestedBy User  @relation("ReportRunRequestedBy", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  signedBy    User? @relation("ReportRunSignedBy", fields: [signedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([reportCode, generatedAt])
+  @@index([requestedByUserId, generatedAt])
+  @@index([status, generatedAt])
+}
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  userId         String?
+  role           String?
+  action         String
+  entityType     String
+  entityId       String?
+  oldValue       Json?
+  newValue       Json?
+  metadata       Json?
+  ipAddress      String?
+  userAgent      String?
+  branchContext  String[]
+  success        Boolean  @default(true)
+  timestamp      DateTime @default(now())
+  correlationId  String?
+  module         String?
+
+  user User? @relation("AuditLogActor", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, timestamp])
+  @@index([entityType, entityId, timestamp])
+  @@index([action, timestamp])
+  @@index([timestamp])
+}
+
+model SystemLogEntry {
+  id            String   @id @default(cuid())
+  level         String
+  eventType     String
+  message       String
+  details       Json?
+  userId        String?
+  ipAddress     String?
+  userAgent     String?
+  correlationId String?
+  path          String?
+  method        String?
+  timestamp     DateTime @default(now())
+
+  user User? @relation("SystemLogActor", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([level, timestamp])
+  @@index([eventType, timestamp])
+  @@index([userId, timestamp])
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+.turbo/
+.env
+.env.local
+.pnpm-store/
+coverage/
+.DS_Store
+*.log
+apps/api/generated/
